@@ -797,6 +797,9 @@ y2020d5p2←{
 	⊃x~⍨l+⍳1+u-l
 }
 
+y2026d1p1←{×/⊢/x[3↑⍒x←{⍵≢⍛,⍺}⌸⊃⎕CSV(⍠1) ⍵ '' 2;]}
+y2026d1p2←{×/⊢/x[3↑⍋x←{⍵≢⍛,⍺}⌸⊃⎕CSV(⍠1) ⍵ '' 2;]}
+
 ∇ Run
 	⍝ ⎕PROFILE 'start'
 
@@ -906,7 +909,10 @@ y2020d5p2←{
 
 	⍝ 12-day years
 	⍝ 1
-	1182 ∆ y2025d1p1 'inputs/y2025d1.txt'
+	     1182 ∆ y2025d1p1 'inputs/y2025d1.txt'
+	 99912526 ∆ y2026d1p1 'inputs/y2026d1.txt'
+	544753692 ∆ y2026d1p2 'inputs/y2026d1.txt'
+
 	6907 ∆ y2025d1p2 'inputs/y2025d1.txt'
 	
 	⍝ ⎕OFF
