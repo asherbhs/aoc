@@ -800,6 +800,9 @@ y2020d5p2←{
 y2026d1p1←{×/⊢/x[3↑⍒x←{⍵≢⍛,⍺}⌸⊃⎕CSV(⍠1) ⍵ '' 2;]}
 y2026d1p2←{×/⊢/x[3↑⍋x←{⍵≢⍛,⍺}⌸⊃⎕CSV(⍠1) ⍵ '' 2;]}
 
+y2026d2p1←{+/(⊢+6×0=⊢)6|¯2-/'roygbv'⍳'r',¯1↓⊃⎕NGET ⍵}
+y2026d2p2←{+/(⊢+6×0=⊢)6|¯2-/'roygbv'⍳'r',x[⍋'rvbgyo'⍳x←¯1↓⊃⎕NGET ⍵]}
+
 ∇ Run
 	⍝ ⎕PROFILE 'start'
 
@@ -910,10 +913,13 @@ y2026d1p2←{×/⊢/x[3↑⍋x←{⍵≢⍛,⍺}⌸⊃⎕CSV(⍠1) ⍵ '' 2;]}
 	⍝ 12-day years
 	⍝ 1
 	     1182 ∆ y2025d1p1 'inputs/y2025d1.txt'
+	     6907 ∆ y2025d1p2 'inputs/y2025d1.txt'
 	 99912526 ∆ y2026d1p1 'inputs/y2026d1.txt'
 	544753692 ∆ y2026d1p2 'inputs/y2026d1.txt'
 
-	6907 ∆ y2025d1p2 'inputs/y2025d1.txt'
+	⍝ 2
+	     3798 ∆ y2026d2p1 'inputs/y2026d2.txt'
+	     6313 ∆ y2026d2p2 'inputs/y2026d2.txt'
 	
 	⍝ ⎕OFF
 	⍝ ⎕PROFILE 'stop'
