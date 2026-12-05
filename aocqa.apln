@@ -845,8 +845,7 @@ y2026d5←{
 		⍝ Replace digits
 		d←10(⊥⍣¯1)⍵             ⍝ digits
 		m←∨⍀×d                  ⍝ mask of real ones
-		d←{⍵[1]@(⍵[0]=⊢)d}¨ch   ⍝ change digits
-		d←m∘×¨d                 ⍝ but not leading zeros
+		d←{⍵[1]@(m∧⍵[0]=⊢)d}¨ch ⍝ change digits, but not leading zeros
 		z,←∊10⊥¨d               ⍝ back to numbers
 
 		z
