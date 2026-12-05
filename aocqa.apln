@@ -803,12 +803,80 @@ y2026d1p2←{×/⊢/x[3↑⍋x←{⍵≢⍛,⍺}⌸⊃⎕CSV(⍠1) ⍵ '' 2;]}
 y2026d2p1←{+/(⊢+6×0=⊢)6|¯2-/'roygbv'⍳'r',¯1↓⊃⎕NGET ⍵}
 y2026d2p2←{+/(⊢+6×0=⊢)6|¯2-/'roygbv'⍳'r',x[⍋'rvbgyo'⍳x←¯1↓⊃⎕NGET ⍵]}
 
+y2026d3p1←{+/{∧/t[↓0 1⊖⍵]}¨((=/∧0∧.<⊢)-⌿)¨⍛/,∘.(,[-.5])⍨⍸t←'#'=⊃⎕NGET ⍵ 2}
+⍝ y2026d3p2←{(∨/<⌿)¨⍛/,∘.(,[-.5])⍨⍸t←'#'=⊃⎕NGET ⍵ 2}
+⍝ 1293 too low
+
+y2026d4←{
+    ⍺←1
+    chunks←(⌈⍵≢⍛÷⍺ ⋄ ⍺)⍴⍵,⍺/'?'
+    done←1∧.≥+/∨⌿chunks∘.='roygbv'
+    done: ⍺ ⋄ (⍺+1)∇⍵
+}
+y2026d4p1←{+/y2026d4¨⊃⎕NGET ⍵ 1}
+y2026d4p2←{y2026d4(⊃⎕NGET ⍵)~⎕UCS 10}
+
+y2026d5←{
+	⎕IO←0
+	x←⊃⎕NGET ⍵
+	i←⍸x='['
+
+	⍝ Masks identifying buttons
+	(mul div oct bksp)←↓'*/ob'∘.=x[i+1]
+	ch←x[i+2]='-'
+	app←~mul∨div∨oct∨bksp∨ch
+
+	⍝ Masks → data
+	n←⎕D⍳x[i+ch+app+2×mul+div]  ⍝ get numbers
+	(app mul div)/←⊂n           ⍝ operands
+	(oct bksp)←∨/¨oct bksp      ⍝ only need flags
+	ch←(ch/n),¨⎕D⍳x[4+ch/i]     ⍝ (from to) pairs
+	zch←(0=⊣/¨ch)/⊢/¨ch         ⍝ n for 0→n, assume no [0] so no 00
+
+	⍝ Apply all instructions to all values
+	f←{
+		z←⍬
+		z,←,(⍵×10)∘.+app        ⍝ append
+		z,←,     ⍵∘.×mul        ⍝ multiply
+		z,←,    ⌊⍵∘.÷div        ⍝ floored divide
+		z,←bksp/⌊⍵÷10           ⍝ backspace
+		z,←oct/10⊥8(⊥⍣¯1)⍵      ⍝ octalise
+
+		⍝ Replace digits
+		d←10(⊥⍣¯1)⍵             ⍝ digits
+		m←∨⍀×d                  ⍝ mask of real ones
+		d←{⍵[1]@(⍵[0]=⊢)d}¨ch   ⍝ change digits
+		d←m∘×¨d                 ⍝ but not leading zeros
+		z,←∊10⊥¨d               ⍝ back to numbers
+
+		z
+	}
+
+	⍺⍺=1: +/∪,∘f⍣2∪zch,0,f,0
+	⍺⍺=2: +/{∪⍵,<∘1e4⍛/f⍵}⍣≡∪zch,0,f,0
+	⎕SIGNAL 11
+
+	⍝ Alternative for part 2, only working on new values
+	z←∪zch,0,f,0
+	{
+		new←∪<∘1e4⍛/f ⍵
+		∧/new∊z: +/z
+		∇ z∪←new
+	}z
+}
+
+y2026d5p1←1 y2026d5
+y2026d5p2←2 y2026d5
+
 ∇ Run
-	⍝ ⎕PROFILE 'start'
 
 	∆←{
 		⍺≢⍵: 'Wrong!' ⎕SIGNAL 100
 	}
+
+	⍝ ⎕PROFILE 'start'
+	⍝ →skip
+	⍝ skip: (1+⊃⎕LC)⎕STOP⊃⎕SI
 
 	⍝ 25-day years
 	⍝ 1
@@ -918,9 +986,20 @@ y2026d2p2←{+/(⊢+6×0=⊢)6|¯2-/'roygbv'⍳'r',x[⍋'rvbgyo'⍳x←¯1↓⊃
 	544753692 ∆ y2026d1p2 'inputs/y2026d1.txt'
 
 	⍝ 2
-	     3798 ∆ y2026d2p1 'inputs/y2026d2.txt'
-	     6313 ∆ y2026d2p2 'inputs/y2026d2.txt'
-	
+	3798 ∆ y2026d2p1 'inputs/y2026d2.txt'
+	6313 ∆ y2026d2p2 'inputs/y2026d2.txt'
+
+	⍝ 3
+	329 ∆ y2026d3p1 'inputs/y2026d3.txt'
+
+	⍝ 4
+	7964 ∆ y2026d4p1 'inputs/y2026d4.txt'
+	1579 ∆ y2026d4p2 'inputs/y2026d4.txt'
+
+	⍝ 5
+	   19096 ∆ y2026d5p1 'inputs/y2026d5.txt'
+	40829482 ∆ y2026d5p2 'inputs/y2026d5.txt'
+
 	⍝ ⎕OFF
 	⍝ ⎕PROFILE 'stop'
 	⍝ (depth fn line hits exc inc)←1 2 3 4 5 6 ⎕PROFILE 'tree'
