@@ -803,6 +803,7 @@ y2026d1p2←{×/⊢/x[3↑⍋x←{⍵≢⍛,⍺}⌸⊃⎕CSV(⍠1) ⍵ '' 2;]}
 y2026d2p1←{+/(⊢+6×0=⊢)6|¯2-/'roygbv'⍳'r',¯1↓⊃⎕NGET ⍵}
 y2026d2p2←{(6×≢x)-⌈/'rvbgyo'⍳x←¯1↓⊃⎕NGET ⍵}
 
+⍝ I tried doing less brute-force for part 2, it ended up slower :/
 y2026d3p1←{+/∊{     (⌽⍵)(↓∧-⍛↓)⍵(↓∧-⍛↓)x}¨  0,¨1↓  ⍳≢x←'#'=⊃⎕NGET ⍵ 2}
 y2026d3p2←{+/∊{(1 ¯1×⌽⍵)(↓∧-⍛↓)⍵(↓∧-⍛↓)x}¨,i∘.,1↓i←⍳≢x←'#'=⊃⎕NGET ⍵ 2}
 
@@ -865,6 +866,71 @@ y2026d5←{
 
 y2026d5p1←1 y2026d5
 y2026d5p2←2 y2026d5
+
+y2026d6←{
+	x←⊃⎕NGET ⍵
+	nl←⎕UCS 10
+	n←¯1+¯1↓⊃(//)('-,',nl)⎕VFI x  ⍝ assuming given 1-based ids
+	m←≠⍸2+¯2-/0,(x=nl)/+\x=','    ⍝ line starts
+	g←0↑⍨,⍨1+⌈/n                  ⍝ empty graph
+	⍉⍛∨g⊣(m/n){g[⍺;⍵]←1}¨(m~⍛⊆n)  ⍝ fill in edges, both ways
+}
+y2026d6p1←{
+	g←y2026d6 ⍵
+	seen←2=+/g
+	{
+		new←seen<g∨.∧⍵
+		1=+/new: 1+⊃⍸new
+		seen∨←new
+		∇ new
+	}seen
+}
+y2026d6p2←{
+	⍝ TODO: this needs cleaning up
+	⍝ ∘ don't duplicate the placement passes
+	⍝ ∘ don't rotate the whole grid 8 times at the end just twiddle the coords
+	g←y2026d6 ⍵
+	m←∨/g  ⍝ NB. not all ids appear
+	g←m/m⌿g
+	id←1+⍸m
+	n←id≢⍛*.5  ⍝ grid side-length
+	corner←(+/g)⍳2
+	next←g[corner;]
+	(zig zag)←⍸next
+	i←j←id×0
+	i[corner zig zag]←0 0 1
+	j[corner zig zag]←0 1 0
+	seen←next ⋄ seen[corner]←1
+	_←{
+		h←seen(<⍤1)next⌿g
+		(edge inner)←⍸¨↓1 2∘.=+⌿h
+		i[inner]←1+⌊/(⍉h[;inner])(/⍤1)next/i
+		j[inner]←1+⌊/(⍉h[;inner])(/⍤1)next/j
+		i[zag⊢←⊃g[zag;edge]/edge]←i[zag]+1
+		j[zig⊢←⊃g[zig;edge]/edge]←j[zig]+1
+		next⊢←∨⌿h
+		seen∨←next
+	1}⍣(n-2)⊢⍬
+	_←{
+		h←seen(<⍤1)next⌿g
+		inner←⍸2=+⌿h
+		i[inner]←1+⌊/(⍉h[;inner])(/⍤1)next/i
+		j[inner]←1+⌊/(⍉h[;inner])(/⍤1)next/j
+		next⊢←∨⌿h
+		seen∨←next
+	1}⍣n⊢⍬
+	grid←n n⍴id[⍋i,⍪j]
+	coords←(47 30 ⋄ 29 59 ⋄ 56 35)
+	d←¯2-/coords
+	              ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+	grid←⍉⌽grid ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+	grid←⍉⌽grid ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+	grid←⍉⌽grid ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+	grid←⍉grid  ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+	grid←⍉⌽grid ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+	grid←⍉⌽grid ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+	grid←⍉⌽grid ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
+}
 
 ∇ Run
 
@@ -998,6 +1064,10 @@ y2026d5p2←2 y2026d5
 	⍝ 5
 	   19096 ∆ y2026d5p1 'inputs/y2026d5.txt'
 	40829482 ∆ y2026d5p2 'inputs/y2026d5.txt'
+
+	⍝ 6
+	 1594 ∆ y2026d6p1 'inputs/y2026d6.txt'
+	31 47 ∆ y2026d6p2 'inputs/y2026d6.txt'
 
 	⍝ ⎕OFF
 	⍝ ⎕PROFILE 'stop'
