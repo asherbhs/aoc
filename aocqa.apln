@@ -932,6 +932,40 @@ y2026d6p2←{
 	grid←⍉⌽grid ⋄ ∧/=/¨s←d÷¨¯2-/i←1↓¨⍸1 2 3∘.=grid: (⊃coords)+(⊃⊃s)×(⊃⍸grid=2026)-⊃i
 }
 
+y2026d7p1←{
+	x←⊃⎕NGET ⍵
+	nl←⎕UCS 10
+	m←x∊⎕A
+	n←⊃(//)','nl⎕VFI('-'⎕R'¯')x∩⎕D,'-,',nl   ⍝ numbers
+	which←¯1+¯2-/0,(x=nl)/+\1,2</m           ⍝ 0, 1, 2 ←→ at, from, between
+	ni←0,¯1↓+\2 2 1[which]                   ⍝ number starts
+	li←0,¯1↓+\1 2 3[which]                   ⍝ location starts
+	(at from bet)←⍸¨↓0 1 2∘.=which           ⍝ indices of each
+	loc←m⊆x                                  ⍝ locations
+	id←loc[li]                               ⍝ location ids
+	loc←id⍳loc                               ⍝ convert to ids
+	sh←id⍳⊂'SHOVEL'                          ⍝ index of shovel
+	c←id≢⍛⌿[0 0⋄]                            ⍝ coords
+	c[at;]←n[ni[at]∘.+0 1]                   ⍝ install ats
+	from/⍨←  loc[    1+li[from]]<≢id         ⍝ ignore unknown locations 
+	bet /⍨←∧⌿loc[1 2∘.+li[bet]] <≢id         ⍝ ditto
+	known←which=0                            ⍝ initially we know only the ats
+	{                                        ⍝ discover more coords
+		(from src bet ends)←⍵
+		i←from/⍨mf←known[src]                ⍝ new froms
+		j←bet/⍨mb←∧⌿known[ends]              ⍝ new betweens
+		c[i;]←c[mf/src;]+n[ni[i]∘.+0 1]      ⍝ coord + change
+		c[j;]←.5×+⌿c[mb/ends;]               ⍝ half of sum
+		known[i,j]←1                         ⍝ mark as seen
+		known[sh]: c[sh;]                    ⍝ found the shovel?
+		mf←~mf ⋄ mb←~mb                      ⍝ remove the new ones
+		∇ (mf/from)(mf/src)(mb/bet)(mb/ends) ⍝ keep going
+	} (
+		from ⋄ loc[    1+li[from]]           ⍝ source of froms
+		bet  ⋄ loc[1 2∘.+li[bet]]            ⍝ both ends of betweens
+	)
+}
+
 ∇ Run
 
 	∆←{
@@ -1068,6 +1102,10 @@ y2026d6p2←{
 	⍝ 6
 	 1594 ∆ y2026d6p1 'inputs/y2026d6.txt'
 	31 47 ∆ y2026d6p2 'inputs/y2026d6.txt'
+
+	⍝ 7
+	17946 15472 ∆ y2026d7p1 'inputs/y2026d7.txt'
+	⍝ TODO: part 2 - needs to use a solver or smth
 
 	⍝ ⎕OFF
 	⍝ ⎕PROFILE 'stop'
