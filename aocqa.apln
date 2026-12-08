@@ -966,6 +966,16 @@ y2026d7p1←{
 	)
 }
 
+y2026d8p1←{
+	(seed start len)←(2+⍳∘':')⍛↓¨⊃⎕NGET ⍵ 1
+	(start len)←⍎¨start len
+	f←{
+		(≢⍵)≥start+len: ⍵[(start-1)+⍳len]
+		(⍺+1) ∇ ⍵,⍵[(⍺-1)+⌽⍳⍺]
+	}
+	1 f seed
+}
+
 ∇ Run
 
 	∆←{
@@ -973,8 +983,7 @@ y2026d7p1←{
 	}
 
 	⍝ ⎕PROFILE 'start'
-	⍝ →skip
-	⍝ skip: (1+⊃⎕LC)⎕STOP⊃⎕SI
+	→skip
 
 	⍝ 25-day years
 	⍝ 1
@@ -1106,6 +1115,10 @@ y2026d7p1←{
 	⍝ 7
 	17946 15472 ∆ y2026d7p1 'inputs/y2026d7.txt'
 	⍝ TODO: part 2 - needs to use a solver or smth
+
+	⍝ 8
+	'mdjtkvmdqwdjwvmd' ∆ y2026d8p1 'inputs/y2026d8.txt'
+	⍝ skip: (1+⊃⎕LC)⎕STOP⊃⎕SI
 
 	⍝ ⎕OFF
 	⍝ ⎕PROFILE 'stop'
