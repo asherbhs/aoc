@@ -987,14 +987,11 @@ y2026d8p2←{
 	start+←1e14
 	n←≢seed
 	f←{
-		c←⌈.5×¯1+.5*⍨1+8×⍵-n
-		i←(c-⍵)+n+(c×c+1)÷2
-		m←i>n
-		~∨/m: i
-		∇@{m} i
+		c←⌈.5×¯1+.5*⍨1+8×⍵-n  ⍝ chunk each index is in (quadratic formula for x(x+1)/2)
+		i←(c-⍵)+n+(c×c+1)÷2   ⍝ index it came from
+		~∨/m←i>n: i ⋄ ∇@{m} i ⍝ stop if we got into the seed
 	}
-	i←(start-1)+⍳len
-	seed[f i]
+	seed[f (start-1)+⍳len]
 }
 
 ∇ Run
